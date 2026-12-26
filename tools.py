@@ -1,6 +1,7 @@
 import json
 
 from db import run
+from rag import search_docs
 
 
 def create_task(title, due=""):
@@ -32,6 +33,7 @@ FUNCTIONS = {
     "list_tasks": list_tasks,
     "complete_task": complete_task,
     "remember_fact": remember_fact,
+    "search_docs": search_docs,
 }
 
 # Standard format: Gemini tool declarations (JSON Schema)
@@ -94,5 +96,20 @@ DECLARATIONS = [
             },
             "required": ["fact"],
         },
-    }
+    },
+    {
+        "type": "function",
+        "name": "search_docs",
+        "description": "Search the user's project documentation, such as deployment instructions.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Words to search for",
+                },
+            },
+            "required": ["query"],
+        },
+    },
 ]
