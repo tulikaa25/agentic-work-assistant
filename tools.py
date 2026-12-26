@@ -1,10 +1,14 @@
 import json
+from datetime import date
 
 from db import run
+from memory import remember_fact
 from rag import search_docs
 
 
 def create_task(title, due=""):
+    if due:
+        date.fromisoformat(due)  # raises an error unless it is YYYY-MM-DD
     run("INSERT INTO tasks VALUES (?, ?, ?)", (title, due, "pending"))
     return "Task created successfully: " + title
 
@@ -23,10 +27,6 @@ def complete_task(title):
         return "No task found with the title: " + title
     return "Task marked as done: " + title
 
-
-def remember_fact(fact):
-    run("INSERT INTO memories VALUES (?)", (fact,))
-    return "Fact remembered: " + fact
 
 FUNCTIONS = {
     "create_task": create_task,
@@ -84,17 +84,28 @@ DECLARATIONS = [
         "description": (
             "Save a lasting fact about the user. Use it when the user asks you to remember "
             "something, or shares a lasting preference or project detail. "
-            "Do not save questions, small talk or tasks to be done."
+            "Do not save questions, small talk, secrets, or tasks and their progress "
+            "(use create_task and complete_task for those). "
+            "If the new fact changes or contradicts a saved one, pass its id as replaces_id."
         ),
         "parameters": {
             "type": "object",
             "properties": {
                 "fact": {
                     "type": "string",
-                    "description": "The fact to remember",
+                    "description": "One short sentence that makes sense on its own",
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": ["preference", "fact"],
+                    "description": "preference: how the user wants you to work. fact: anything else",
+                },
+                "replaces_id": {
+                    "type": "integer",
+                    "description": "Id of the saved memory that this one replaces",
                 },
             },
-            "required": ["fact"],
+            "required": ["fact", "kind"],
         },
     },
     {
