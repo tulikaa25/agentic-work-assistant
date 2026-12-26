@@ -13,8 +13,6 @@ def handle(request):
     #adding the user input to history and passing entire history as input
     history.append({"type": "user_input", "content": [{"type": "text", "text": request}]})
 
-    # The agent loop (a common pattern): ask, run the tools, send results, repeat.
-    # The limit of 5 is our choice, so it can never loop forever.
     for turn in range(5):
         interaction = client.interactions.create(
             model=os.environ["GEMINI_MODEL"],
@@ -30,7 +28,6 @@ def handle(request):
             if step.type == "function_call":
                 calls.append(step)
 
-        # No tool requested, so this is the final answer
         if not calls:
             print("    history now has", len(history), "items")
             return interaction.output_text

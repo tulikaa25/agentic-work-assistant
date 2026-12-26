@@ -1,22 +1,21 @@
 import json
 
-tasks = []
+from db import run
 
 
 def create_task(title, due=""):
-    tasks.append({"title": title, "due": due, "status": "pending"})
+    run("INSERT INTO tasks VALUES (?, ?, ?)", (title, due, "pending"))
     return "Task created successfully: " + title
 
 
 def list_tasks():
-    return json.dumps(tasks)
+    rows = run("SELECT title, due, status FROM tasks")
+    return json.dumps([dict(row) for row in rows])
 
 
-# Our own lookup: tool name -> real Python function
 FUNCTIONS = {"create_task": create_task, "list_tasks": list_tasks}
 
-# Standard format: Gemini Interactions API tool declarations.
-# "parameters" follows JSON Schema. Names and descriptions are our choice.
+# Standard format: Gemini tool declarations (JSON Schema)
 DECLARATIONS = [
     {
         "type": "function",

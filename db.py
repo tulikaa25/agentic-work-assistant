@@ -1,0 +1,16 @@
+import sqlite3
+from pathlib import Path
+
+DB = Path(__file__).with_name("assistant.db")
+
+
+def run(sql, values=()):
+    connection = sqlite3.connect(DB)
+    connection.row_factory = sqlite3.Row
+    with connection:
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS tasks (title TEXT, due TEXT, status TEXT)"
+        )
+        rows = connection.execute(sql, values).fetchall()
+    connection.close()
+    return rows
