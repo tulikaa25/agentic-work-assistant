@@ -23,10 +23,15 @@ def complete_task(title):
     return "Task marked as done: " + title
 
 
+def remember_fact(fact):
+    run("INSERT INTO memories VALUES (?)", (fact,))
+    return "Fact remembered: " + fact
+
 FUNCTIONS = {
     "create_task": create_task,
     "list_tasks": list_tasks,
     "complete_task": complete_task,
+    "remember_fact": remember_fact,
 }
 
 # Standard format: Gemini tool declarations (JSON Schema)
@@ -71,4 +76,23 @@ DECLARATIONS = [
             "required": ["title"],
         },
     },
+    {
+        "type": "function",
+        "name": "remember_fact",
+        "description": (
+            "Save a lasting fact about the user. Use it when the user asks you to remember "
+            "something, or shares a lasting preference or project detail. "
+            "Do not save questions, small talk or tasks to be done."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "fact": {
+                    "type": "string",
+                    "description": "The fact to remember",
+                },
+            },
+            "required": ["fact"],
+        },
+    }
 ]

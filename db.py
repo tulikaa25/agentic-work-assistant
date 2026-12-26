@@ -11,6 +11,7 @@ def run(sql, values=()):
         connection.execute(
             "CREATE TABLE IF NOT EXISTS tasks (title TEXT, due TEXT, status TEXT)"
         )
-        rows = connection.execute(sql, values).fetchall()
+        connection.execute("CREATE TABLE IF NOT EXISTS memories (fact TEXT)")
+        rows =connection.execute(sql, values).fetchall()
     connection.close()
     return rows

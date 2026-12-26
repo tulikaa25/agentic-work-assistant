@@ -3,6 +3,7 @@ from datetime import date
 
 from google import genai
 
+from db import run
 from tools import DECLARATIONS, FUNCTIONS
 
 client = genai.Client()
@@ -13,12 +14,14 @@ def handle(request):
     #adding the user input to history and passing entire history as input
     history.append({"type": "user_input", "content": [{"type": "text", "text": request}]})
 
+    facts = [row["fact"] for row in run("SELECT fact FROM memories")]
+
     for turn in range(5):
         interaction = client.interactions.create(
             model=os.environ["GEMINI_MODEL"],
             input=history,
             tools=DECLARATIONS,
-            system_instruction=f"Today is {date.today():%A, %d %B %Y}.",
+            system_instruction=f"Today is {date.today():%A, %d %B %Y}. Known facts about the user: {facts}",
             store=False,
         )
 
