@@ -2,14 +2,14 @@ import json
 from datetime import date
 
 from db import run
-from memory import remember_fact
+from memory import remember_preference
 from rag import search_docs
 
 
 def create_task(title, due=""):
     if due:
         date.fromisoformat(due)  # raises an error unless it is YYYY-MM-DD
-    run("INSERT INTO tasks VALUES (?, ?, ?)", (title, due, "pending"))
+    run("INSERT INTO tasks (title, due, status) VALUES (?, ?, ?)", (title, due, "pending"))
     return "Task created successfully: " + title
 
 
@@ -32,7 +32,7 @@ FUNCTIONS = {
     "create_task": create_task,
     "list_tasks": list_tasks,
     "complete_task": complete_task,
-    "remember_fact": remember_fact,
+    "remember_preference": remember_preference,
     "search_docs": search_docs,
 }
 
@@ -80,32 +80,25 @@ DECLARATIONS = [
     },
     {
         "type": "function",
-        "name": "remember_fact",
+        "name": "remember_preference",
         "description": (
-            "Save a lasting fact about the user. Use it when the user asks you to remember "
-            "something, or shares a lasting preference or project detail. "
-            "Do not save questions, small talk, secrets, or tasks and their progress "
-            "(use create_task and complete_task for those). "
-            "If the new fact changes or contradicts a saved one, pass its id as replaces_id."
+            "Save how the user wants you to work, such as answer style or language. "
+            "Do not save facts about projects, tasks, progress or secrets. "
+            "If it changes a saved preference, pass that id as replaces_id."
         ),
         "parameters": {
             "type": "object",
             "properties": {
-                "fact": {
+                "preference": {
                     "type": "string",
                     "description": "One short sentence that makes sense on its own",
                 },
-                "kind": {
-                    "type": "string",
-                    "enum": ["preference", "fact"],
-                    "description": "preference: how the user wants you to work. fact: anything else",
-                },
                 "replaces_id": {
                     "type": "integer",
-                    "description": "Id of the saved memory that this one replaces",
+                    "description": "Id of the saved preference that this one replaces",
                 },
             },
-            "required": ["fact", "kind"],
+            "required": ["preference"],
         },
     },
     {
