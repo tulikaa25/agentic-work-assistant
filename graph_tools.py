@@ -1,7 +1,7 @@
 """LangChain versions of the tools. The real work stays in tools.py, so main.py is unchanged."""
 
 from langchain_core.tools import tool
-
+from langgraph.types import interrupt
 import tools
 
 
@@ -29,6 +29,10 @@ def complete_task(title: str) -> str:
     Args:
         title: The exact title of the saved task
     """
+
+    answer=interrupt(f"Mark '{title}' as complete? (yes/no)")
+    if(answer!="yes"):
+        return f"User declined.Nothing as changed for the task"
     return tools.complete_task(title)
 
 
