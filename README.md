@@ -1,6 +1,6 @@
 # agentic-work-assistant
 
-A personal work assistant that tracks tasks, remembers preferences and answers from project documents. It is built twice: in plain Python with the Gemini API (`main.py`), and with LangGraph (`graph_app.py`, with a web page in `app.py`).
+A personal work assistant that tracks tasks, remembers preferences and answers from project documents. There are two versions: a plain Python one and a LangGraph one.
 
 ## Plain Python version
 
@@ -84,6 +84,4 @@ uv run --env-file .env scripts/check_agent.py  # which tools run, using a tempor
 uv run --env-file .env scripts/check_rag.py    # document search
 ```
 
-## Limits
 
-Single user: there are no logins, so anyone who can open the web page sees the same chats, tasks and preferences.
