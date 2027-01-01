@@ -101,7 +101,7 @@ def document_vectors(texts):
     if missing:
         print("    embedding", len(missing), "new chunks")
         for text, vector in zip(missing, embed(missing, "RETRIEVAL_DOCUMENT")):
-            run("INSERT OR REPLACE INTO embeddings VALUES (?, ?, ?)", (EMBED_MODEL, text, json.dumps(vector)))
+            run("INSERT INTO embeddings VALUES (?, ?, ?) ON CONFLICT (model, text) DO UPDATE SET vector = excluded.vector", (EMBED_MODEL, text, json.dumps(vector)))
             saved[text] = vector
 
     return [saved[text] for text in texts]
