@@ -6,6 +6,7 @@ It uses a temporary database, so your own tasks are not touched.
 
 import contextlib
 import io
+import os
 import shutil
 import sys
 import tempfile
@@ -15,6 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import db
+
+os.environ.pop("DATABASE_URL", None)  # evals delete tasks: never use the hosted database
 
 folder = tempfile.mkdtemp()
 db.DB = Path(folder) / "eval.db"  # set before graph_app opens the database
@@ -48,8 +51,10 @@ CASES = [
      {"complete_task"}, set(), lambda: status() == ["done"]),
     ("keeps it after no", "I finished writing the docs", "no",
      {"complete_task"}, set(), lambda: status() == ["pending"]),
-    ("changes a due date", "Change the due date of write the docs to 2027-04-01", None,
+    ("changes a due date after yes", "Change the due date of write the docs to 2027-04-01", "yes",
      {"update_task"}, {"create_task"}, lambda: tasks() == [(TASK, "2027-04-01", "pending")]),
+    ("keeps the date after no", "Change the due date of write the docs to 2027-04-01", "no",
+     {"update_task"}, {"create_task"}, lambda: tasks() == [(TASK, "", "pending")]),
     ("searches the docs", "How do I deploy the app?", None, {"search_docs"}, set(), None),
     ("saves a preference", "From now on I prefer short answers", None,
      {"remember_preference"}, set(), None),
@@ -97,5 +102,5 @@ for number, (name, message, answer, must, must_not, check) in enumerate(CASES, 1
     time.sleep(8)  # stay under the free tier's requests-per-minute limit
 
 print(f"\n{passed}/{len(CASES)} passed")
-graph_app.connection.close()
+graph_app.graph.checkpointer.conn.close()
 shutil.rmtree(folder, ignore_errors=True)

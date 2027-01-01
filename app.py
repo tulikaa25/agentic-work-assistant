@@ -11,7 +11,7 @@ st.set_page_config(page_title="Work Assistant")
 
 
 try:
-    for name in ("GEMINI_API_KEY", "GEMINI_MODEL"):
+    for name in ("GEMINI_API_KEY", "GEMINI_MODEL", "DATABASE_URL"):
         if name in st.secrets:
             os.environ[name] = st.secrets[name]
 except FileNotFoundError:

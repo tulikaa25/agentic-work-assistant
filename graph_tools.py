@@ -2,6 +2,8 @@
 
 from langchain_core.tools import tool
 from langgraph.types import interrupt
+from datetime import date
+
 import tools
 
 
@@ -44,6 +46,10 @@ def update_task(title: str, due: str) -> str:
         title: The exact title of the saved task
         due: The new due date as YYYY-MM-DD
     """
+    date.fromisoformat(due)  # reject a bad date before asking the user
+    answer = interrupt(f"Change the due date of '{title}' to {due}? (yes/no)")
+    if answer != "yes":
+        return "The user declined. The due date was not changed."
     return tools.update_task(title, due)
 
 
